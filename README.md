@@ -1,0 +1,122 @@
+# droid-config-beryllium
+
+Sailfish OS configuration for the Xiaomi Poco F1 (beryllium): sparse files,
+patterns, kickstart and the qcrild shim (`hidlshim/`). Base: hybris-17.1
+(LineageOS 17.1, Android 10) with a LineageOS 22.2 based 4.9 kernel.
+Sailfish OS 5.1.0.11.
+
+> These instructions are being validated. The first complete build that
+> follows only this text is still to come; until then, expect rough edges.
+
+## Repositories
+
+| Path in the tree | Repository |
+|---|---|
+| device/xiaomi/beryllium | sailfish-on-beryllium/android_device_xiaomi_beryllium, branch hybris-17.1 |
+| kernel/xiaomi/sdm845 | sailfish-on-beryllium/android_kernel_xiaomi_sdm845, branch hybris-17.1 |
+| hybris/hybris-boot | sailfish-on-beryllium/hybris-boot, branch beryllium (until merged upstream) |
+| hybris/mer-kernel-check | sailfish-on-beryllium/mer-kernel-check, branch beryllium (until merged upstream) |
+| rpm | sailfish-on-beryllium/droid-hal-beryllium |
+| hybris/droid-configs | sailfish-on-beryllium/droid-config-beryllium (this repository) |
+| hybris/droid-hal-version-beryllium | sailfish-on-beryllium/droid-hal-version-beryllium |
+| hybris/droid-hal-img-boot | sailfish-on-beryllium/droid-hal-img-boot-beryllium |
+
+All of them, and the pinned third-party projects, come in through the local
+manifest `beryllium.xml`.
+
+## Building
+
+Follow the [HADK](https://docs.sailfishos.org/Develop/HADK/) for hybris-17.1,
+with the values and extra steps below. Variables as in the HADK:
+
+    VENDOR=xiaomi DEVICE=beryllium PORT_ARCH=aarch64 RELEASE=5.1.0.11
+    ANDROID_ROOT=$HOME/hadk
+
+### 1. SDKs
+
+Set up the Platform SDK, the HABUILD SDK, and the tooling and target for
+`SailfishOS-5.1.0.11` / `xiaomi-beryllium-aarch64` as the HADK describes.
+Two device-independent notes:
+
+- If `zypper ref` in the Platform SDK fails on the `adaptation0` repository,
+  disable it first: `sudo zypper mr -d adaptation0`.
+- The droid-hal build runs Android 10's `fs_config_generator.py`, which is
+  Python 2. Install it in the target:
+
+      sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper in python
+
+### 2. Sources (HABUILD SDK)
+
+    cd $ANDROID_ROOT
+    repo init -u https://github.com/mer-hybris/android.git -b hybris-17.1
+    mkdir -p .repo/local_manifests
+    curl -o .repo/local_manifests/beryllium.xml \
+      https://raw.githubusercontent.com/mer-hybris/local_manifests/hybris-17.1/beryllium.xml
+    repo sync --fetch-submodules -c -j4
+
+The tree is about 84 GB.
+
+Kernel toolchain: the kernel builds with Android clang r536225 (clang 19),
+which the hybris-17.1 prebuilts do not carry. Put it at
+`prebuilts/clang/host/linux-x86/clang-r536225`. *(Download source to be
+added here.)*
+
+### 3. Android side (HABUILD SDK)
+
+    source build/envsetup.sh
+    breakfast beryllium
+    make -j$(nproc) hybris-hal droidmedia libbiometry_fp_api
+
+The device tree's `vendorsetup.sh` sets the environment this needs:
+
+- `TEMPORARY_DISABLE_PATH_RESTRICTIONS` (HADK FAQ);
+- the security patch level of the LineageOS 17.1 base (the keymaster
+  compares it with the boot image);
+- the LLVM flags for the kernel.
+
+### 4. Packages (Platform SDK)
+
+    cd $ANDROID_ROOT
+    rpm/dhd/helpers/build_packages.sh --droid-hal
+    rpm/dhd/helpers/build_packages.sh --configs
+    sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper -n in droid-config-beryllium
+    rpm/dhd/helpers/build_packages.sh --mw        # answer "all"
+    rpm/dhd/helpers/build_packages.sh --gg
+    rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community --spec=rpm/droid-biometry-fp.spec
+    rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community --spec=rpm/sailfish-fpd-community.spec
+    rpm/dhd/helpers/build_packages.sh --version
+
+The fingerprint directory also holds `droid-fake-crypt.spec`. Leave it out:
+this device has keymaster 3 and builds no fake_crypt.
+
+### 5. LVM boot and recovery images (Platform SDK)
+
+    rpm/dhd/helpers/build_bootimg_packages.sh
+    sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper -n in cryptsetup openssh-server openssh-clients
+    sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper -n --no-gpg-checks in \
+      droid-local-repo/beryllium/droid-hal-beryllium-kernel-[0-9]*.rpm \
+      droid-local-repo/beryllium/droid-hal-beryllium-kernel-modules-[0-9]*.rpm
+    rpm/dhd/helpers/build_packages.sh --build=hybris/droid-hal-img-boot
+
+The kernel packages are not in any target repository, hence the install
+from the local repository.
+
+### 6. Image (Platform SDK)
+
+    rpm/dhd/helpers/build_packages.sh --mic
+
+The result, `SailfishOScommunity-release-5.1.0.11-beryllium/`, holds a zip with
+`sailfish.img001` (Android sparse image of the LVM userdata) and the boot and
+recovery images. The kickstart's %pack step removes host SELinux labels from
+the image, so building on an SELinux host such as Fedora is fine.
+
+## Installing
+
+A tested step-by-step guide comes with the first release. In short: LineageOS
+17.1 `lineage-17.1-20210213-nightly-beryllium` as the Android base (system and
+vendor), then the Sailfish userdata image and the boot image with fastboot.
+Tested with firmware MIUI V12.0.3.0.QEJMIXM. Never flash older xbl, abl or tz.
+
+## Status
+
+[DeviceChecklist.md](DeviceChecklist.md): what works and what does not, with the evidence.
