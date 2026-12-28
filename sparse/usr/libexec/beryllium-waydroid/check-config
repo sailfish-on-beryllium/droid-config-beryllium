@@ -1,0 +1,42 @@
+#!/bin/sh
+# Part of droid-config-beryllium-waydroid: refuse to start the
+# Waydroid container on a configuration that would take the phone's own binder
+# nodes. ExecStartPre of waydroid-container.service.
+#
+# On this libhybris host /dev/binder, /dev/hwbinder and /dev/vndbinder belong
+# to the vendor HALs that oFono, sensorfwd, bluebinder, fpd and pulseaudio use.
+# The container must use the nodes the kernel creates for it
+# (CONFIG_ANDROID_BINDER_DEVICES in the kernel config fragment; static devices,
+# 4.9 has no binderfs)
+# and a HALIUM vendor type. Idea taken from droid-config-pdx246
+# (sparse/usr/libexec/pdx246-waydroid/check-config).
+CFG=/var/lib/waydroid/waydroid.cfg
+
+fail() {
+    echo "beryllium-waydroid: $*; not starting the Waydroid container" >&2
+    exit 1
+}
+
+for n in puddlejumper vndpuddlejumper hwpuddlejumper; do
+    [ -c "/dev/$n" ] || fail "/dev/$n is missing (kernel without the puddlejumper binder devices?)"
+done
+
+# Not initialised yet: waydroid itself refuses to start a session.
+[ -f "$CFG" ] || exit 0
+
+get() {
+    sed -n "s/^$1 = //p" "$CFG" | head -n 1
+}
+
+case "$(get vendor_type)" in
+HALIUM_*) ;;
+*) fail "$CFG has vendor_type '$(get vendor_type)'; this phone needs HALIUM_10 (waydroid init -f)" ;;
+esac
+
+for key in binder vndbinder hwbinder; do
+    case "$(get $key)" in
+    binder|vndbinder|hwbinder|"") fail "$CFG has $key = '$(get $key)', the phone's own node" ;;
+    esac
+done
+
+exit 0

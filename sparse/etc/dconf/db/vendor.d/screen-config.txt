@@ -1,0 +1,12 @@
+# display cutout (notch) and rounded corners, in px, portrait
+# 1080x2246. Values from LineageOS 17.1 device/xiaomi/beryllium overlay
+# frameworks/base/core/res/res/values/config.xml:
+#   config_mainBuiltInDisplayCutout "M -270,0 L -270,86 L 270,86 L 270,0 Z"
+#     (540x86 px, centred) -> [x=270, y=0, w=540, h=86]
+#   rounded_corner_radius_top 104px (no bottom value given: bottom corners
+#     left out, unverified)
+# Key format as in the SDM845 OnePlus 6 port
+# (droid-config-enchilada .../vendor.d/screen-config.txt).
+[desktop/sailfish/silica]
+rounded_corners = [[104, 104, 104], [-104, 104, 104]]
+cutouts = [[270, 0, 540, 86]]

@@ -1,0 +1,20 @@
+# qcacld-3.0 is built in (CONFIG_QCA_CLD_WLAN=y) and only loads the
+# HDD, creating wlan0/p2p0, when "ON" is written to /dev/wlan
+# (wlan_hdd_main.c wlan_hdd_state_ctrl_param_write; the write waits for the
+# driver start). The SDM845 OnePlus 6 port builds it as a module and uses
+# modprobe instead (droid-config-enchilada .../wlan-module-load.service).
+# Verified by hand on boot 12: wlan0 + p2p0 appear, connman lists wifi.
+[Unit]
+Description=Start the built-in qcacld WLAN driver
+After=droid-hal-init.service
+Requires=droid-hal-init.service
+Before=connman.service
+Conflicts=shutdown.target actdead.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'echo ON > /dev/wlan'
+
+[Install]
+WantedBy=multi-user.target

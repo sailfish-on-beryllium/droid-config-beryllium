@@ -1,0 +1,196 @@
+# SPDX-FileCopyrightText: Jolla Ltd.
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Kickstart %pack scriptlet for beryllium. ssu concatenates every
+# file in kickstart/pack/beryllium/ into the %pack section; this one replaces
+# the generic droid-updater pack that droid-configs.inc installs under the same
+# name. mic runs it in $IMG_OUT_DIR after "mic create loop" has written
+# root.img and home.img (one per kickstart/part/beryllium line).
+#
+# It packs both file systems into one LVM image for the userdata partition: VG
+# "sailfish" with LVs "root" and "home", each shrunk to its minimum here.
+# hybris-initrd (droid-hal-beryllium-img-boot) finds userdata, runs pvresize
+# and grows root to lvm_root_size and home to the rest on first boot.
+# Result: sailfish.img001 (Android sparse), the boot images and *-release files,
+# in a zip with md5.lst. No flash.sh: the install instructions use fastboot
+# commands by hand, one at a time.
+#
+# Derived from kickstart/pack/pdx246/hybris (droid-config-pdx246, Jolla Ltd.),
+# itself based on kickstart/pack/xqdc54/hybris from mer-hybris/droid-config-
+# sony-zambezi at 70a3767d1ed505e30e412d7a958029d72fae45ce. beryllium changes:
+# flash.sh/flash-config.sh/READMEs are not attached, so FILES lists only what
+# this device ships.
+
+pushd $IMG_OUT_DIR
+
+MD5SUMFILE=md5.lst
+
+DEVICE_VERSION_FILE=./hw-release
+
+if [ -n "@EXTRA_NAME@" ] && [ "@EXTRA_NAME@" != @"EXTRA_NAME"@ ]; then
+  EXTRA_NAME="@EXTRA_NAME@-"
+fi
+
+if [[ -a $DEVICE_VERSION_FILE ]]; then
+  source $DEVICE_VERSION_FILE
+  DEVICE_ID=-${MER_HA_DEVICE// /_}-$VERSION_ID
+fi
+
+source ./os-release
+if [ "$SSU_RELEASE_TYPE" = "rnd" ]; then
+  RND_FLAVOUR=$SAILFISH_FLAVOUR
+fi
+
+RELEASENAME=${NAME// /_}-${SAILFISH_CUSTOMER// /_}${SAILFISH_CUSTOMER:+-}${EXTRA_NAME// /_}$RND_FLAVOUR${RND_FLAVOUR:+-}$VERSION_ID$DEVICE_ID
+
+IMGSECTORS=0
+IMGBLOCKS=0
+IMGSIZE=0
+BLOCKSIZE=0
+
+resizeloop() {
+  local IMG=$1
+  local LOOP=$(/sbin/losetup -f)
+  /sbin/losetup $LOOP $IMG
+  /sbin/e2fsck -f -y $LOOP
+
+  # Get image blocks and free blocks
+  local BLOCKCOUNT=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block count:" | grep -o -E '[0-9]+')
+  local FREEBLOCKS=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Free blocks:" | grep -o -E '[0-9]+')
+  BLOCKSIZE=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block size:" | grep -o -E '[0-9]+')
+  echo "$IMG total block count: $BLOCKCOUNT - Free blocks: $FREEBLOCKS"
+
+  local IMAGEBLOCKS=$(/usr/bin/expr $BLOCKCOUNT - $FREEBLOCKS)
+  local IMAGESECTORS=$(/usr/bin/expr $IMAGEBLOCKS \* $BLOCKSIZE / 512 )
+
+  # Shrink to minimum
+  echo "Shrink $IMG to $IMAGESECTORS"
+  /sbin/resize2fs $LOOP ${IMAGESECTORS}s -f
+
+  # Get the size after resize.
+  IMGBLOCKS=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block count:" | grep -o -E '[0-9]+')
+  IMGSIZE=$(/usr/bin/expr $IMGBLOCKS \* $BLOCKSIZE)
+  IMGSECTORS=$(/usr/bin/expr $IMGBLOCKS \* $BLOCKSIZE / 512)
+  echo "$IMG resized block count: $IMGBLOCKS - Block size: $BLOCKSIZE - Sectors: $IMGSECTORS - Total size: $IMGSIZE"
+
+  /sbin/losetup -d $LOOP
+}
+
+# Build hosts with SELinux enabled (e.g. Fedora) make the kernel store the HOST's
+# label in security.selinux of every file mic writes (unconfined_u:object_r:
+# unlabeled_t:s0). The Android policy of the phone does not know that context,
+# so systemd cannot create its sockets. Hosts without
+# SELinux (OBS workers are not known to have it, unverified) write no labels and
+# this is a no-op. The kernel refuses removexattr of security.selinux, so the
+# attribute is removed offline with debugfs ea_rm on the unmounted image.
+# Never fatal: on any problem the image is left as it is.
+strip_host_labels() {
+  local IMG=$1 MNT CMDS N
+  MNT=$(mktemp -d) && CMDS=$(mktemp) || return 0
+  if ! mount -o ro,noload,loop "$IMG" "$MNT"; then
+    echo "WARNING: strip_host_labels: cannot mount $IMG, labels left as they are"
+    rmdir "$MNT"; rm -f "$CMDS"; return 0
+  fi
+  python3 - "$MNT" > "$CMDS" <<'PYEOF'
+import os, sys
+root = sys.argv[1]
+def emit(p):
+    rel = "/" + os.path.relpath(p, root) if p != root else "/"
+    if any(c in rel for c in '"\\\n'):
+        sys.stderr.write("skip " + repr(rel) + "\n"); return
+    try:
+        os.getxattr(p, "security.selinux", follow_symlinks=False)
+    except OSError:
+        return
+    print('ea_rm "%s" security.selinux' % rel)
+emit(root)
+for d, ds, fs in os.walk(root):
+    for n in ds + fs:
+        emit(os.path.join(d, n))
+PYEOF
+  umount "$MNT"; rmdir "$MNT"
+  N=$(wc -l < "$CMDS")
+  if [ "$N" -gt 0 ]; then
+    echo "strip_host_labels: $IMG: removing security.selinux from $N objects"
+    /sbin/debugfs -w -f "$CMDS" "$IMG" > /dev/null 2>&1 || echo "WARNING: debugfs returned an error"
+  else
+    echo "strip_host_labels: $IMG: no host labels"
+  fi
+  rm -f "$CMDS"
+}
+
+echo "Resize root and home"
+
+# Resize root and home to minimum
+strip_host_labels root.img
+strip_host_labels home.img
+resizeloop root.img
+
+ROOTSIZE=$IMGSIZE
+ROOTBLOCKS=$IMGBLOCKS
+ROOTSECTORS=$IMGSECTORS
+
+resizeloop home.img
+
+HOMESIZE=$IMGSIZE
+HOMEBLOCKS=$IMGBLOCKS
+HOMESECTORS=$IMGSECTORS
+
+# We will add some (100M) extra to temp image.
+TEMPIMGSECTORS=$(/usr/bin/expr $ROOTSECTORS + $HOMESECTORS + 200000 )
+
+dd if=/dev/zero bs=512 count=0 of=temp.img seek=$TEMPIMGSECTORS
+
+LVM_LOOP=$(/sbin/losetup -f)
+/sbin/losetup $LVM_LOOP temp.img
+/usr/sbin/pvcreate $LVM_LOOP
+/usr/sbin/vgcreate sailfish $LVM_LOOP
+
+echo "Create logical volume ROOT size: $ROOTSIZE"
+/usr/sbin/lvcreate -L ${ROOTSIZE}B --name root sailfish
+
+echo "Create logical volume HOME size: $HOMESIZE"
+/usr/sbin/lvcreate -L ${HOMESIZE}B --name home sailfish
+
+/bin/sync
+/usr/sbin/vgchange -a y sailfish
+
+dd if=root.img bs=$BLOCKSIZE count=$ROOTBLOCKS of=/dev/sailfish/root
+
+dd if=home.img bs=$BLOCKSIZE count=$HOMEBLOCKS of=/dev/sailfish/home
+
+/usr/sbin/vgchange -a n sailfish
+
+rm home.img root.img
+
+/sbin/losetup -d $LVM_LOOP
+
+mv temp.img sailfish.img
+
+/usr/bin/atruncate sailfish.img
+# To make the file magic right lets convert to single file sparse image.
+/usr/bin/img2simg sailfish.img sailfish.img001
+rm sailfish.img
+
+# Every file is named once; globs that match nothing are skipped.
+shopt -s nullglob
+FILES=(*.img* *-release)
+shopt -u nullglob
+
+mkdir -p ${RELEASENAME}
+
+mv "${FILES[@]}" ${RELEASENAME}/
+
+# Calculate md5sums of files included to the archive
+cd ${RELEASENAME}
+md5sum * > $MD5SUMFILE
+cd ..
+
+# Package stuff back to archive
+zip -r ${RELEASENAME}.zip $RELEASENAME
+
+# Remove the files from the output directory
+rm -r ${RELEASENAME}
+
+popd

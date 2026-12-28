@@ -1,0 +1,17 @@
+# LOS 17.1 system.img is a system-as-root image (the Android /system is the
+# directory /system inside it). Mounted like makefstab does for a root
+# partition (rpm/dhd/helpers/makefstab:149-166); system.mount binds the inner dir.
+[Unit]
+Description=Droid mount for /system_root (system-as-root image)
+DefaultDependencies=no
+Before=local-fs.target systemd-modules-load.service droid-hal-init.service
+
+[Mount]
+What=/dev/disk/by-partlabel/system
+Where=/system_root
+Type=ext4
+Options=ro,barrier=1
+TimeoutSec=10
+
+[Install]
+WantedBy=local-fs.target

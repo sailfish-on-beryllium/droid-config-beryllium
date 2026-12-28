@@ -1,0 +1,9 @@
+# Files of sparse/ that rpm/droid-config-beryllium.spec packages in its own
+# subpackages, so droid-configs.inc (:417) leaves them out of
+# droid-config-beryllium. One extended regular expression per line (grep -vE).
+#
+# droid-config-beryllium-waydroid
+/usr/libexec/beryllium-waydroid/
+/usr/libexec/droid-hybris/system/etc/init/waydroid_beryllium\.rc
+/usr/lib/systemd/system/waydroid-container\.service\.d/
+/usr/lib/systemd/system/lxc@multi-user\.service

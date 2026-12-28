@@ -1,0 +1,12 @@
+# mm-pp-dpps exits ("Failed to initialize DPPS, ret = -22")
+# and init restarts it every 5 s. Same service as LOS init.qcom.rc:770-775,
+# plus oneshot so it is not restarted (blueline does the same,
+# halium-setup-local.sh:8). `override`: init.qcom.rc is parsed first.
+service ppd /vendor/bin/mm-pp-dpps
+    override
+    class late_start
+    user system
+    group system graphics
+    socket pps stream 0660 system system
+    disabled
+    oneshot

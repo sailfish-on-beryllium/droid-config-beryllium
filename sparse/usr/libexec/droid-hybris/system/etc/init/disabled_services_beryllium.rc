@@ -1,0 +1,35 @@
+# LineageOS /vendor/etc/init/hw/init.qcom.rc redefines vendor.audio-hal-2-0
+# with `override` and is parsed (as an import of /init.rc) before this
+# directory, so the plain definition in disabled_services.rc is ignored as a
+# duplicate. pulseaudio loads the audio HAL in-process; a second HAL instance
+# allocates the ACDB calibration first and breaks it.
+service vendor.audio-hal-2-0 /vendor/bin/hw/android.hardware.audio@2.0-service_HYBRIS_DISABLED
+    override
+    disabled
+    oneshot
+
+
+# vendor.vppservice (Qualcomm video post-processing) is defined twice in the
+# vendor image (/vendor/etc/init/vppservice.rc, class hal, disabled; and
+# /vendor/etc/init/hw/init.qcom.rc:652, class main, autostart). On the
+# lineage-22.2 4.9.337 kernel its attach to the non-secure /dev/adsprpc-smd is
+# refused (drivers/char/adsprpc.c, upstream d1f5ded69930) and it retries about
+# nine times a second, flooding the kernel log. Nothing
+# in Sailfish OS uses it; stopping it at runtime ended the messages (0 lines in
+# 10 s). Same pattern as vendor.audio-hal-2-0 above.
+service vendor.vppservice /vendor/bin/vppservice_HYBRIS_DISABLED
+    override
+    disabled
+    oneshot
+
+# vendor.cdsprpcd (Qualcomm compute-DSP daemon, defined in
+# /vendor/etc/init/vendor.qti.adsprpc-guestos-service.rc) hits the same
+# kernel check: with vendor.vppservice already disabled it still opened
+# /dev/adsprpc-smd for the CDSP channel about nine times a second and was
+# refused (1,768 kernel "opened /dev/cdsprpc-smd" lines in 70 s; stopping it
+# at runtime: 45 lines in 5 s before, 0 in 10 s after).
+# Nothing in Sailfish OS uses the compute DSP.
+service vendor.cdsprpcd /vendor/bin/cdsprpcd_HYBRIS_DISABLED
+    override
+    disabled
+    oneshot
