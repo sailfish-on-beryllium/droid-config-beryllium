@@ -63,6 +63,7 @@ added here.)*
 
 ### 3. Android side (HABUILD SDK)
 
+    hybris-patches/apply-patches.sh --mb
     source build/envsetup.sh
     breakfast beryllium
     make -j$(nproc) hybris-hal droidmedia libbiometry_fp_api
@@ -74,9 +75,13 @@ The device tree's `vendorsetup.sh` sets the environment this needs:
   compares it with the boot image);
 - the LLVM flags for the kernel.
 
+The hybris patches are applied once, after the sync (HADK FAQ, hybris-16.0
+and hybris-17.1); libhybris comes from the manifest.
+
 ### 4. Packages (Platform SDK)
 
     cd $ANDROID_ROOT
+    hybris/mw/sailfish-fpd-community/rpm/copy-hal.sh
     rpm/dhd/helpers/build_packages.sh --droid-hal
     rpm/dhd/helpers/build_packages.sh --configs
     sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper -n in droid-config-beryllium
@@ -85,6 +90,10 @@ The device tree's `vendorsetup.sh` sets the environment this needs:
     rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community --spec=rpm/droid-biometry-fp.spec
     rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community --spec=rpm/sailfish-fpd-community.spec
     rpm/dhd/helpers/build_packages.sh --version
+
+`copy-hal.sh` moves the fingerprint HAL library out of `out/` into the
+fingerprint package sources; run it after every Android build, before
+`--droid-hal`.
 
 The fingerprint directory also holds `droid-fake-crypt.spec`. Leave it out:
 this device has keymaster 3 and builds no fake_crypt.
