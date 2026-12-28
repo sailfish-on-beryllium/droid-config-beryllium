@@ -17,6 +17,13 @@
 # -> 1.75. Cosmetic; revisit on the device.
 %define pixel_ratio 1.75
 
+# sparse/ carries a bionic library (the qcrild shim, built by hidlshim/build.sh).
+# Its libc.so/libdl.so needs are met by the Android base, not by rpm packages,
+# so keep rpm's ELF dependency generator off that tree, as droid-hal-device.inc
+# does for the droid-hal packages.
+%define __requires_exclude_from ^%{_libexecdir}/droid-hybris/.*$
+%define __provides_exclude_from ^%{_libexecdir}/droid-hybris/.*$
+
 # Bluetooth calls (HFP/HSP audio gateway): droid-configs.inc ships ofono's noplugin.conf with
 # bluez5, hfp_ag_bluez5, hfp_bluez5 and dun_gw_bluez5 excluded; a device re-enables the ones
 # it needs. Same two lines as the OnePlus 6 port (droid-config-enchilada.spec:18-19) and
