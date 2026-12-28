@@ -22,7 +22,9 @@ Sailfish OS 5.1.0.11.
 | hybris/droid-hal-img-boot | sailfish-on-beryllium/droid-hal-img-boot-beryllium |
 
 All of them, and the pinned third-party projects, come in through the local
-manifest `beryllium.xml`.
+manifest `beryllium.xml` in
+[sailfish-on-beryllium/local_manifests](https://github.com/sailfish-on-beryllium/local_manifests)
+(branch hybris-17.1), until it is merged into mer-hybris/local_manifests.
 
 ## Building
 
@@ -51,7 +53,7 @@ Two device-independent notes:
     repo init -u https://github.com/mer-hybris/android.git -b hybris-17.1
     mkdir -p .repo/local_manifests
     curl -o .repo/local_manifests/beryllium.xml \
-      https://raw.githubusercontent.com/mer-hybris/local_manifests/hybris-17.1/beryllium.xml
+      https://raw.githubusercontent.com/sailfish-on-beryllium/local_manifests/hybris-17.1/beryllium.xml
     repo sync --fetch-submodules -c -j4
 
 The tree is about 84 GB.
