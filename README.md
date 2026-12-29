@@ -59,9 +59,10 @@ Two device-independent notes:
 The tree is about 84 GB.
 
 Kernel toolchain: the kernel builds with Android clang r536225 (clang 19),
-which the hybris-17.1 prebuilts do not carry. Put it at
-`prebuilts/clang/host/linux-x86/clang-r536225`. *(Download source to be
-added here.)*
+which the hybris-17.1 prebuilts do not carry. The local manifest fetches it
+from AOSP (`platform/prebuilts/clang/host/linux-x86`, branch
+`main-kernel-2025`, pinned) into `prebuilts/clang/kernel/linux-x86` and links
+`prebuilts/clang/host/linux-x86/clang-r536225` to it.
 
 ### 3. Android side (HABUILD SDK)
 
