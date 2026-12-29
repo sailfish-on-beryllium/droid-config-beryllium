@@ -116,6 +116,11 @@ from the local repository.
 
     rpm/dhd/helpers/build_packages.sh --mic
 
+`build_packages.sh --mic` returns 0 even when mic stops (for example on a
+resolver problem); check its output for `Error` and that the zip below
+exists. mic takes about an hour, most of it package scriptlets running under
+emulation.
+
 The result, `SailfishOScommunity-release-5.1.0.11-beryllium/`, holds a zip with
 `sailfish.img001` (Android sparse image of the LVM userdata) and the boot and
 recovery images. The kickstart's %pack step removes host SELinux labels from
