@@ -128,10 +128,11 @@ the image, so building on an SELinux host such as Fedora is fine.
 
 ## Installing
 
-A tested step-by-step guide comes with the first release. In short: LineageOS
-17.1 `lineage-17.1-20210213-nightly-beryllium` as the Android base (system and
-vendor), then the Sailfish userdata image and the boot image with fastboot.
-Tested with firmware MIUI V12.0.3.0.QEJMIXM. Never flash older xbl, abl or tz.
+See [INSTALL.md](INSTALL.md). In short: LineageOS 17.1
+`lineage-17.1-20210213-nightly-beryllium` as the Android base (system and
+vendor, from the bootloader), then the Sailfish userdata image and the boot
+image with fastboot. Tested with firmware MIUI V12.0.3.0.QEJMIXM, starting
+from LineageOS 22.2. Never flash older xbl, abl or tz.
 
 ## Status
 
