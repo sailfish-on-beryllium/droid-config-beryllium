@@ -179,6 +179,22 @@ This text stays the reference; the script only saves typing it.
   `check-image.sh` (or `build-image.sh packages`, which passes it the start
   time) reports packages left over from an earlier build.
 
+### Package repository and updates
+
+The device takes its adaptation packages from
+https://sailfish-on-beryllium.github.io/repo/ (`<release>/<arch>/`), named in
+`sparse/usr/share/ssu/repos.d/20-beryllium.ini` and enabled by
+`sparse/usr/share/ssu/features.d/adaptation-community-beryllium.ini`. The image
+builds in [beryllium-ci](https://github.com/sailfish-on-beryllium/beryllium-ci)
+take them from there too. After a build has passed its check, publish its
+packages into a checkout of
+[sailfish-on-beryllium/repo](https://github.com/sailfish-on-beryllium/repo):
+
+    hybris/droid-configs/tools/publish-repo.sh <repo-checkout>
+
+then commit and push the checkout. On the device, an update to another
+release is the usual `ssu re <release>` and `version --dup`.
+
 ## Installing
 
 See [INSTALL.md](INSTALL.md). In short: LineageOS 17.1
