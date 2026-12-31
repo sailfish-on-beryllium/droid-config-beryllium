@@ -103,8 +103,11 @@ The target has no repository for the local build, hence `--plus-repo`, as
 `rpm/dhd/helpers/util.sh` does.
 
 `copy-hal.sh` moves the fingerprint HAL library out of `out/` into the
-fingerprint package sources; run it after every Android build, before
-`--droid-hal`.
+fingerprint package sources (so that droid-hal does not ship it too); run it
+after every Android build, before `--droid-hal`. To build the packages again
+without a new Android build, first put the library back with
+`make libbiometry_fp_api` in the HABUILD SDK: once `system/lib64` lacks it,
+`copy-hal.sh` takes the 32-bit `system/lib` copy instead, without an error.
 
 The fingerprint directory also holds `droid-fake-crypt.spec`. Leave it out:
 this device has keymaster 3 and builds no fake_crypt.
