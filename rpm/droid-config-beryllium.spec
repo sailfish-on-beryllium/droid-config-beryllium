@@ -10,6 +10,11 @@
 # Community HW adaptations need this
 %define community_adaptation 1
 
+# The board mapping is in sparse/usr/share/ssu/board-mappings.d: the generated
+# one names adaptation-repos, which ssu resolves to Jolla's store repository.
+# The adaptation repository is in sparse/usr/share/ssu/repos.d instead.
+%define provides_own_board_mapping 1
+
 # hadk-faq README.rst, section hybris-17.1
 %define android_version_major 10
 
