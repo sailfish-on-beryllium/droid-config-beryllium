@@ -138,6 +138,47 @@ The result, `SailfishOScommunity-release-5.1.0.11-beryllium/`, holds a zip with
 recovery images. The kickstart's %pack step removes host SELinux labels from
 the image, so building on an SELinux host such as Fedora is fine.
 
+### Checking the result
+
+    hybris/droid-configs/tools/check-image.sh
+
+checks what an exit status cannot: that the zip holds the boot, recovery and
+userdata images of `$RELEASE`, that the kickstart uses no other release, and
+that the local packages carry the files the device needs (the 64-bit
+fingerprint library, the qcrild shim and its init file). It exits non-zero
+on any failure.
+
+### Script
+
+`hybris/droid-configs/tools/build-image.sh` runs sections 3 to 6 above,
+nothing more, and ends with the check:
+
+    cd $ANDROID_ROOT
+    hybris/droid-configs/tools/build-image.sh patches    # HABUILD SDK, once after the sync
+    hybris/droid-configs/tools/build-image.sh android    # HABUILD SDK
+    hybris/droid-configs/tools/build-image.sh packages   # Platform SDK
+
+This text stays the reference; the script only saves typing it.
+
+### Building again
+
+- Packages only, same release: run section 3's `make` line again (it is
+  incremental, about ten minutes when nothing changed) and then sections 4 to 6.
+  The `make` puts the fingerprint library back that `copy-hal.sh` moved
+  away; skip it and the image gets the 32-bit library.
+- Another release, in the same tree: the Android side is the same for every
+  release, but the SDK and the local repository are not.
+  1. Move `droid-local-repo/` aside (or delete it): packages of the old
+     release have the same versions as the new ones.
+  2. Replace the target: `sdk-assistant target remove xiaomi-beryllium-aarch64`,
+     create the new release's tooling (`SailfishOS-<release>`) and the target
+     from it as in section 1, and install python in the target again.
+  3. Set `RELEASE` to the new release and run section 3's `make` line and
+     sections 4 to 6.
+
+  `check-image.sh` (or `build-image.sh packages`, which passes it the start
+  time) reports packages left over from an earlier build.
+
 ## Installing
 
 See [INSTALL.md](INSTALL.md). In short: LineageOS 17.1
