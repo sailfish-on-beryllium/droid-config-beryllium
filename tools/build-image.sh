@@ -47,6 +47,8 @@ packages)
     run $BP --droid-hal
     run $BP --configs
     in_target --plus-repo "$PWD/droid-local-repo/$DEVICE" in --allow-unsigned-rpm droid-config-$DEVICE
+    # The device repository of this release is published from this build.
+    run sb2 -t "$TARGET" -m sdk-install -R ssu dr adaptation-community
     echo all | run $BP --mw
     run $BP --gg
     run $BP --build=hybris/mw/sailfish-fpd-community --spec=rpm/droid-biometry-fp.spec

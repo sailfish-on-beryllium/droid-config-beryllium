@@ -93,6 +93,7 @@ and hybris-17.1); libhybris comes from the manifest.
     rpm/dhd/helpers/build_packages.sh --configs
     sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R zypper -n \
       --plus-repo $ANDROID_ROOT/droid-local-repo/beryllium in --allow-unsigned-rpm droid-config-beryllium
+    sb2 -t xiaomi-beryllium-aarch64 -m sdk-install -R ssu dr adaptation-community
     rpm/dhd/helpers/build_packages.sh --mw        # answer "all"
     rpm/dhd/helpers/build_packages.sh --gg
     rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community --spec=rpm/droid-biometry-fp.spec
@@ -100,7 +101,10 @@ and hybris-17.1); libhybris comes from the manifest.
     rpm/dhd/helpers/build_packages.sh --version
 
 The target has no repository for the local build, hence `--plus-repo`, as
-`rpm/dhd/helpers/util.sh` does.
+`rpm/dhd/helpers/util.sh` does. droid-config brings the device's package
+repository (see "Package repository and updates"); for a new release it does
+not exist until this build is published, and zypper's failing refresh would
+stop the build, so the target goes without it.
 
 `copy-hal.sh` moves the fingerprint HAL library out of `out/` into the
 fingerprint package sources (so that droid-hal does not ship it too); run it
