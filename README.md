@@ -145,8 +145,8 @@ the image, so building on an SELinux host such as Fedora is fine.
 checks what an exit status cannot: that the zip holds the boot, recovery and
 userdata images of `$RELEASE`, that the kickstart uses no other release, and
 that the local packages carry the files the device needs (the 64-bit
-fingerprint library, the qcrild shim and its init file). It exits non-zero
-on any failure.
+fingerprint library, the qcrild shim and its init file, the package
+repository for updates). It exits non-zero on any failure.
 
 ### Script
 

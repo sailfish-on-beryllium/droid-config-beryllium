@@ -74,6 +74,8 @@ lib=lib; [ "$PORT_ARCH" = aarch64 ] && lib=lib64
 need droid-biometry-fp      /usr/libexec/droid-hybris/system/$lib/libbiometry_fp_api.so
 need droid-hal-$DEVICE      /usr/libexec/droid-hybris/system/lib64/libhidlshim_beryllium.so
 need droid-config-$DEVICE   /usr/libexec/droid-hybris/system/etc/init/qcrild_beryllium.rc
+need droid-config-$DEVICE   /usr/share/ssu/repos.d/20-beryllium.ini
+need droid-config-$DEVICE   /usr/share/ssu/features.d/adaptation-community-beryllium.ini
 
 [ $fail -eq 0 ] && echo "check-image: all checks passed" || echo "check-image: FAILED"
 exit $fail
