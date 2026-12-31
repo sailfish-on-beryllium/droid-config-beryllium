@@ -8,7 +8,8 @@
 # Run from $ANDROID_ROOT, in the Platform SDK or on the host (needs rpm and
 # unzip). --since: every locally built package in the image must be built
 # after this time (build-image.sh passes the start of its `packages` step),
-# so that nothing stale from an earlier run or another release slips in.
+# and so must the image, so that nothing stale from an earlier run or another
+# release slips in.
 set -euo pipefail
 
 : "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.1.0.11}"
@@ -24,6 +25,10 @@ bad() { echo "FAIL: $*"; fail=1; }
 zip=$(ls -t "$dir"/Sailfish_OS-"$RELEASE"-"$DEVICE"-*.zip 2>/dev/null | head -n1) ||
     true
 [ -n "$zip" ] || { echo "FAIL: no image zip in $dir"; exit 1; }
+if [ -n "$since" ] && [ "$(stat -c %Y "$zip")" -lt "$since" ]; then
+    echo "FAIL: $zip is older than this build: mic made no image (see its output)"
+    exit 1
+fi
 ok "image $zip"
 ks=$(ls "$dir"/*.ks) packages=$(ls "$dir"/*.packages) urls=$(ls "$dir"/*.urls)
 
