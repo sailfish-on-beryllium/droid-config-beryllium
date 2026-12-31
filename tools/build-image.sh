@@ -61,7 +61,13 @@ packages)
         droid-local-repo/$DEVICE/droid-hal-$DEVICE-kernel-[0-9]*.rpm \
         droid-local-repo/$DEVICE/droid-hal-$DEVICE-kernel-modules-[0-9]*.rpm
     run $BP --build=hybris/droid-hal-img-boot
-    # 6. Image; --mic returns 0 even when mic stops, so check the result
+    # 6. Image; --mic returns 0 even when mic stops, so check the result.
+    # The image takes the local packages only: --mic adds the local
+    # repository, so leave the published one out of the kickstart meanwhile.
+    ks=hybris/droid-configs/installroot/usr/share/kickstarts/Jolla-@RELEASE@-$DEVICE-@ARCH@.ks
+    cp "$ks" "$ks.published"
+    trap 'mv -f "$ks.published" "$ks"' EXIT
+    run sed -i "/^repo --name=adaptation-community-$DEVICE-@RELEASE@ /d" "$ks"
     run $BP --mic
     run "$TOOLS/check-image.sh" --since "$started"
     ;;

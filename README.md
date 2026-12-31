@@ -130,7 +130,17 @@ from the local repository.
 
 ### 6. Image (Platform SDK)
 
+    ks=hybris/droid-configs/installroot/usr/share/kickstarts/Jolla-@RELEASE@-beryllium-@ARCH@.ks
+    cp $ks $ks.published
+    sed -i '/^repo --name=adaptation-community-beryllium-@RELEASE@ /d' $ks
     rpm/dhd/helpers/build_packages.sh --mic
+    mv $ks.published $ks
+
+The kickstart droid-config generates names the published package repository
+(see "Package repository and updates"). `--mic` adds the local repository
+under the same name, so the line comes out while it runs: the image then
+holds the packages of this build only, and a release that is not published
+yet does not stop mic on a missing repository.
 
 `build_packages.sh --mic` returns 0 even when mic stops (for example on a
 resolver problem); check its output for `Error` and that the zip below
