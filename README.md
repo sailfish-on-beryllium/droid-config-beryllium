@@ -1,7 +1,7 @@
 # droid-config-beryllium
 
 Sailfish OS configuration for the Xiaomi Poco F1 (beryllium): sparse files,
-patterns, kickstart and the qcrild shim (`hidlshim/`). Base: hybris-17.1
+patterns and kickstart. Base: hybris-17.1
 (LineageOS 17.1, Android 10) with a LineageOS 22.2 based 4.9 kernel.
 Sailfish OS 5.1.0.11.
 
@@ -69,7 +69,11 @@ from AOSP (`platform/prebuilts/clang/host/linux-x86`, branch
     hybris-patches/apply-patches.sh --mb
     source build/envsetup.sh
     breakfast beryllium
-    make -j$(nproc) hybris-hal droidmedia libbiometry_fp_api
+    make -j$(nproc) hybris-hal droidmedia libbiometry_fp_api libhidlshim_beryllium
+
+`libhidlshim_beryllium` is a shim for the vendor qcrild, from the device
+tree (`hidlshim/`). droid-hal packages it, and its build stops when the
+library is missing: without it qcrild would not start.
 
 The device tree's `vendorsetup.sh` sets the environment this needs:
 
