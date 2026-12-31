@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the LineageOS 17.1 base zip (block-based OTA) into raw ext4 images.
 
-Usage: 45-los-base-images.py <zip> <outdir> <brotli-binary>
+Usage: los-base-images.py <zip> <outdir> <brotli-binary>
 Writes <outdir>/{system,vendor}.img and <outdir>/updater-script.
 For each partition the zip carries <p>.transfer.list and <p>.new.dat.br.
 A full OTA's transfer list writes the new.dat stream, in order, to the block

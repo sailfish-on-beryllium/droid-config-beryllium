@@ -29,8 +29,8 @@ Requires: libhybris-libGLESv2
 Requires: libhybris-libwayland-egl
 
 # Telephony: without these ofono has no RIL transport; same as the
-# SDM845 OnePlus 6 port (droid-config-enchilada .../patterns-sailfish-device-
-# adaptation-enchilada.inc:32-34). Verified on SD boot 12: /ril_0 + /ril_1.
+# SDM845 OnePlus 6 port (droid-config-enchilada). ofono then lists the
+# modems /ril_0 and /ril_1.
 Requires: ofono-binder-plugin
 Requires: ofono-binder-plugin-ext-qti
 # Mobile data: netmgrd waits for an INetd HIDL service; netd does not
@@ -51,7 +51,7 @@ Requires: connman-plugin-vpn-wireguard
 Requires: jolla-settings-networking-plugin-vpn-wireguard
 
 # For Bluetooth: Android BT HAL <-> BlueZ via /dev/vhci; same as the
-# OnePlus 6 port (patterns-sailfish-device-adaptation-enchilada.inc:100-101).
+# OnePlus 6 port (droid-config-enchilada).
 Requires: bluebinder
 
 # Sensors
@@ -88,7 +88,7 @@ Obsoletes: gmp-droid
 # Flashlight top-menu toggle; uses droidcamsrc video-torch.
 Requires: jolla-settings-system-flashlight
 
-# Fingerprint: built from hybris/mw/sailfish-fpd-community (FPD_PIN).
+# Fingerprint: built from hybris/mw/sailfish-fpd-community.
 Requires: droid-biometry-fp
 Requires: sailfish-fpd-community
 

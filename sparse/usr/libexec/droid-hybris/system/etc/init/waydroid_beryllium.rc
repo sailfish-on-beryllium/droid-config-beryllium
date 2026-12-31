@@ -1,12 +1,11 @@
 # Packaged in droid-config-beryllium-waydroid.
-# The generic disabled_services.rc:29 disables vendor.vibrator-1-0; with it
+# The generic disabled_services.rc disables vendor.vibrator-1-0; with it
 # off, system_server inside the Waydroid container blocks in
-# VibratorManagerService until its watchdog kills it (boot 27 logcat).
+# VibratorManagerService until its watchdog kills it.
 # Same definition as /vendor/etc/init/android.hardware.vibrator@1.0-service.rc;
 # this file sorts after disabled_services.rc, so `override` replaces that stub
 # (same mechanism as disabled_services_beryllium.rc). Sailfish's own
-# vibration (ngfd native-vibrator) keeps working with the HAL running (user,
-# boot 27).
+# vibration (ngfd native-vibrator) keeps working with the HAL running.
 service vendor.vibrator-1-0 /vendor/bin/hw/android.hardware.vibrator@1.0-service
     override
     class hal
