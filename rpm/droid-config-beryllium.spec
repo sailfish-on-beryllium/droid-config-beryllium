@@ -18,8 +18,10 @@
 # hadk-faq README.rst, section hybris-17.1
 %define android_version_major 10
 
-# 1.0 = 245 ppi, 0.25 steps. Panel dtsi: 1080 px over 68 mm = 403 ppi -> 1.65
-# -> 1.75. Cosmetic; revisit on the device.
+# The rule of the droid-config spec template: 1.0 is the Jolla phone's 245 ppi,
+# a device takes its ppi compared to that, in 0.25 steps. The Poco F1 panel is
+# 1080x2246 on 6.18" = 403 ppi; 403/245 = 1.65, nearest step 1.75. The same value
+# as Jolla's Xperia 10 III (droid-config-xqbt52, 457 ppi -> 1.87 -> 1.75).
 %define pixel_ratio 1.75
 
 # Bluetooth calls (HFP/HSP audio gateway): droid-configs.inc ships ofono's noplugin.conf with
