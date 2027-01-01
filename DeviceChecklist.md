@@ -1,10 +1,10 @@
-Device Checklist — Xiaomi Poco F1 (beryllium), Sailfish OS 5.1.0.11, hybris-17.1
-==================================================================================
+Device Checklist — Xiaomi Poco F1 (beryllium), Sailfish OS 5.1.0.11 and 5.2.0.23, hybris-17.1
+===============================================================================================
 
 Based on the UBports device checklist (kept at the end, unchanged, for reference) and adapted
 to Sailfish OS. All results are from the internal installation: LineageOS 17.1 /system and
 /vendor, Sailfish in the Jolla LVM layout in `userdata`, boot image in the boot partition.
-Last reviewed 2026-12-28.
+Last reviewed 2027-01-01.
 
 Legend
 ------
@@ -29,7 +29,7 @@ Status table
 |---|---|:-:|---|
 | Actors | Manual brightness | ✅ | [user 2026-12-24]; 13 rejected backlight writes at boot |
 | Actors | Notification LED | 🟡 | software path verified: mce drives /sys/class/leds/white (patterns 1..111 and back to 0; a breathing pattern while charging) [log]. The LED of the test unit is broken, so the light itself is unverified |
-| Actors | Torchlight | ✅ | works [user 2026-12-25]; first toggle is slower than later ones (lazy camera HAL; the 5.2 series adds direct LED control per user, unverified) |
+| Actors | Torchlight | ✅ | works [user 2026-12-25]. From 5.2: droidmedia-flashlight switches the LED through the camera HAL torch mode without a camera preview (logcat "CameraService: Torch for camera id 0 turned on for client" = droidmedia-flashlight), toggles about 0.5 s apart [user + log 2027-01-01] |
 | Actors | Vibration | ✅ | kernel vibrator state toggled 48 pulses of 40-110 ms during UI taps; user felt it |
 | Bluetooth | Driver loaded at startup | ✅ | hci0, bluebinder, bluetooth active [log] |
 | Bluetooth | Enable/disable and flight mode | ✅ | on/off [user + log 2026-12-25]; flight mode: BT soft-blocked at 10:31:18 and unblocked again at 10:31:46 UTC, restored to its earlier on-state |
@@ -45,7 +45,7 @@ Status table
 | Cellular | Change audio routing (speaker/earpiece) | ✅† | both routes in a call [user] |
 | Cellular | Data connection | ✅† | EDGE, HTTP 200 [log]; needs jolla-settings-networking-multisim |
 | Cellular | Enable/disable mobile data, flight mode | ✅ | data toggle works [user]; flight mode: connman OfflineMode True 10:31:20, ofono /ril_0 and /ril_1 Online=false, data context deactivated; Online=true again 10:31:46, data reg back to roaming at 10:31:47 UTC |
-| Cellular | Incoming, outgoing calls | ✅† | outgoing [user]; incoming: ringing, call UI with answer/hang-up, clear voice, ringtone [user + log 2026-12-25]; incoming while in deep sleep not yet tested. KNOWN LIMITATION of the current image: with "4G calling" (IMS/VoLTE) on, the default on a fresh install, the closed vendor RIL (qcrild) aborts on diverted calls and on calls that keep ringing ~5-7 s (a call to voicemail, for example); the call ends and a BT headset loses its HFP link. Same abort reported on the Sony Xperia 10 II. Workaround: Settings > Mobile > 4G calling off. † fix in the repo (a shim for qcrild, built in the device tree and packaged in droid-hal), not yet in a built image |
+| Cellular | Incoming, outgoing calls | ✅ | outgoing [user]; incoming: ringing, call UI with answer/hang-up, clear voice, ringtone [user + log 2026-12-25]; incoming while in deep sleep not yet tested. With "4G calling" (IMS/VoLTE) on, the default on a fresh install, the closed vendor RIL (qcrild) used to abort on diverted calls and on calls that keep ringing ~5-7 s (same abort reported on the Sony Xperia 10 II). Fixed by a shim for qcrild (built in the device tree, packaged in droid-hal): voicemail called with 4G calling on and the greeting re-recorded, on the 5.1 image and again after the update to 5.2; logcat shows the shim catching the case, qcrild not restarted [user + log 2027-01-01] |
 | Cellular | MMS in, out | ➖ | the test SIM's operator does not support MMS (no MMSC published); untested |
 | Cellular | PIN unlock | ✅† | user: SIM PIN set in Settings, asked and accepted after the reboot (RAM boot), registered, PIN switched off again in Settings; log shows only "SIM card OK" and the known "Facility lock query error: INVALID_ARGUMENTS". † no ofono PinRequired trace, PIN never logged |
 | Cellular | SMS in, out | ✅ | [user]; incoming SMS also wakes the phone from deep sleep |
@@ -76,7 +76,7 @@ Status table
 | Sensors | Proximity during a call | ✅ | during the answered call mce logged proximity CLOSED -> display OFF and OPEN -> display ON within a second, three times (11:57:47-55 CET); user did not describe hand/ear position |
 | Sensors | Rotation | ✅ | [user 2026-12-24]; no log line for it (sensorfw does not log orientation), sensor listed in 60-present-sensors.conf |
 | Sensors | Touchscreen across whole surface | ✅ | fts_ts reported points in all 72 cells of a 6x12 grid, x 0..1079, y 0..2230 |
-| Sound | Earphones detected, volume ok | 🟡 | Bluetooth ok; wired jack: plug detection and the headphone amplifier path verified with an open-ended jack cable [log]; real headphones, microphone and buttons untested |
+| Sound | Earphones detected, volume ok | 🟡 | Bluetooth ok; wired: LG in-ear earbuds play with good sound and working volume [user 2027-01-01], but are detected as headphones without microphone (kernel jack state LINEOUT: the microphone line reads open) and their button does nothing; whether the earbuds' own microphone works is still to be checked on another device |
 | Sound | Loudspeaker, volume ok | ✅† | [user], after the /vendor firmware wait |
 | Sound | Microphone, recording works | ✅† | heard in calls, voice recorder, video |
 | Sound | System sounds and effects | ✅ | alarm, camera shutter, UI tap and volume sounds heard [user] |
@@ -87,15 +87,15 @@ Status table
 | WiFi | Driver loaded at startup | ✅ | WPA2/WPA3, connects [log] |
 | WiFi | Enable/disable and flight mode | ✅ | off/on [user]; flight mode: wifi Powered=False 10:31:18, back and connected by 10:31:56 UTC [log] |
 | WiFi | Hotspot configure/serve clients | ✅ | on/off, one client associated and got an address, speedtest.net opened over the cellular uplink, wifi client reconnected after switch-off [user + log 2026-12-25]; changing name/password not confirmed separately |
-| WiFi | Suspend with wifi connected (extra) | ✅† | with sailfish-connman-plugin-suspend (sets WoWLAN itself): 95.7 % asleep over 2 h 12 min, wifi stayed connected, 26/26 incoming TCP connects answered in ~240 ms. † not yet in the image build: pattern line pending |
+| WiFi | Suspend with wifi connected (extra) | ✅ | with sailfish-connman-plugin-suspend (sets WoWLAN itself): 95.7 % asleep over 2 h 12 min, wifi stayed connected, 26/26 incoming TCP connects answered in ~240 ms; the plugin is part of the image [log 2027-01-01] |
 | WiFi | Persistent MAC address | ✅ | wlan0 keeps the same MAC across reboots (read by the driver from wlan_mac.bin) [log] |
 | Extra | Setup wizard completes | ✅ | [user] |
 | Extra | Keystore (keymaster) stable | ✅† | after the patch-level fix |
 | Extra | persist mounted rw as other ports | ✅ | through the standard droid-hal mount units, as the Sony and Fairphone 5 ports do [log] |
-| Extra | Encryption of home | ✅† | packages installed by hand (5x sailfish-device-encryption*, 0.11.13), Settings > encrypt: LUKS aes-xts-plain64, data kept; cold restart opened it again. † pattern line enabled but image not rebuilt; keypad/touch at the unlock prompt reported by the user pending |
+| Extra | Encryption of home | ✅ | a fresh install encrypts /home by default (LUKS, no question in the setup wizard) and asks for the code at boot [user + log 2027-01-01]; earlier test with the packages installed by hand: LUKS aes-xts-plain64, data kept |
 | Extra | Boot splash | ✅ | Sailfish logo visible at a normal start from the internal boot (user, 2026-12-26); journal: `yamuisplash.service` "Started Simple yamui splash screen for SailfishOS" 4 s after the kernel start on both the internal and the earlier RAM boot |
-| Extra | Boot image in the boot partition | ✅† | boots from the internal boot partition, kernel 4.9.337 (LineageOS 22.2 base), root on the LVM volume [log]. † the image was assembled by hand from the kernel and ramdisk; the packaged build of it is pending |
-| Extra | OTA / CI / publish | ⬜ | in progress: publishing first, then CI, then OTA |
+| Extra | Boot image in the boot partition | ✅ | boots from the internal boot partition, kernel 4.9.337 (LineageOS 22.2 base), root on the LVM volume; hybris-boot.img from the packaged build, flashed from the image zip [log 2027-01-01] |
+| Extra | OTA / CI / publish | 🟡 | image built by CI, installed with the steps of INSTALL.md; update 5.1.0.11 -> 5.2.0.23 with `ssu re 5.2.0.23` and `version --dup` from the port's package repository, no errors; calls, sound, camera and torch work after it [user + log 2027-01-01]. Caveat: a kernel update does not yet reach the boot partition (no flash-bootimg.sh) |
 
 Not applicable to Sailfish OS
 -----------------------------
