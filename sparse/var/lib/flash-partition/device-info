@@ -1,0 +1,13 @@
+# Partition map for /usr/sbin/flash-partition, which the scripts in
+# /var/lib/platform-updates call. flash-partition only writes when
+# CPUCHECK_STRING is in /proc/cpuinfo (Hardware line on this phone) or the
+# device-tree model, so never on a build host.
+CPUCHECK_STRING="Qualcomm Technologies, Inc SDM845"
+
+# Only boot is mapped: nothing else is written on the device. boot is sde45
+# (/dev/block/bootdevice/by-name/boot, the GPT name in sysfs, and hybris-boot's
+# fixup-mountpoints entry for beryllium). There is no flash-recoveryimg.sh:
+# the recovery image is started from RAM, never written.
+PART_1="boot"
+PART_REAL_1="sde45"
+PART_I="1"
