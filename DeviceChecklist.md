@@ -95,7 +95,7 @@ Status table
 | Extra | Encryption of home | ✅ | a fresh install encrypts /home by default (LUKS, no question in the setup wizard) and asks for the code at boot [user + log 2027-01-01]; earlier test with the packages installed by hand: LUKS aes-xts-plain64, data kept |
 | Extra | Boot splash | ✅ | Sailfish logo visible at a normal start from the internal boot (user, 2026-12-26); journal: `yamuisplash.service` "Started Simple yamui splash screen for SailfishOS" 4 s after the kernel start on both the internal and the earlier RAM boot |
 | Extra | Boot image in the boot partition | ✅ | boots from the internal boot partition, kernel 4.9.337 (LineageOS 22.2 base), root on the LVM volume; hybris-boot.img from the packaged build, flashed from the image zip [log 2027-01-01] |
-| Extra | OTA / CI / publish | 🟡 | image built by CI, installed with the steps of INSTALL.md; update 5.1.0.11 -> 5.2.0.23 with `ssu re 5.2.0.23` and `version --dup` from the port's package repository, no errors; calls, sound, camera and torch work after it [user + log 2027-01-01]. Caveat: a kernel update does not yet reach the boot partition (no flash-bootimg.sh) |
+| Extra | OTA / CI / publish | ✅ | image built by CI, installed with the steps of INSTALL.md; update 5.1.0.11 -> 5.2.0.23 with `ssu re 5.2.0.23` and `version --dup` from the port's package repository, no errors; calls, sound, camera and torch work after it [user + log 2027-01-01]. An updated boot image reaches the boot partition: after an img-boot reinstall the next boot wrote /boot/hybris-boot.img to boot (checksum equal) and the phone started from it [log 2027-01-01] |
 
 Not applicable to Sailfish OS
 -----------------------------
