@@ -14,10 +14,10 @@
 # incremental make puts it back (README.md, section 4).
 #
 # Environment as in README.md; defaults:
-#   VENDOR=xiaomi DEVICE=beryllium PORT_ARCH=aarch64 RELEASE=5.1.0.11
+#   VENDOR=xiaomi DEVICE=beryllium PORT_ARCH=aarch64 RELEASE=5.2.0.23
 set -euo pipefail
 
-: "${VENDOR:=xiaomi}" "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.1.0.11}"
+: "${VENDOR:=xiaomi}" "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.2.0.23}"
 export VENDOR DEVICE PORT_ARCH RELEASE
 TARGET=$VENDOR-$DEVICE-$PORT_ARCH
 BP=rpm/dhd/helpers/build_packages.sh

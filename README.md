@@ -31,13 +31,13 @@ manifest `beryllium.xml` in
 Follow the [HADK](https://docs.sailfishos.org/Develop/HADK/) for hybris-17.1,
 with the values and extra steps below. Variables as in the HADK:
 
-    VENDOR=xiaomi DEVICE=beryllium PORT_ARCH=aarch64 RELEASE=5.1.0.11
+    VENDOR=xiaomi DEVICE=beryllium PORT_ARCH=aarch64 RELEASE=5.2.0.23
     ANDROID_ROOT=$HOME/hadk
 
 ### 1. SDKs
 
 Set up the Platform SDK, the HABUILD SDK, and the tooling and target for
-`SailfishOS-5.1.0.11` / `xiaomi-beryllium-aarch64` as the HADK describes.
+`SailfishOS-5.2.0.23` / `xiaomi-beryllium-aarch64` as the HADK describes.
 Two device-independent notes:
 
 - If `zypper ref` in the Platform SDK fails on the `adaptation0` repository,
@@ -147,7 +147,7 @@ resolver problem); check its output for `Error` and that the zip below
 exists. mic takes about an hour, most of it package scriptlets running under
 emulation.
 
-The result, `SailfishOScommunity-release-5.1.0.11-beryllium/`, holds a zip with
+The result, `SailfishOScommunity-release-5.2.0.23-beryllium/`, holds a zip with
 `sailfish.img001` (Android sparse image of the LVM userdata) and the boot and
 recovery images. The kickstart's %pack step removes host SELinux labels from
 the image, so building on an SELinux host such as Fedora is fine.

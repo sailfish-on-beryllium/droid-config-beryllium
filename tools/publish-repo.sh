@@ -12,7 +12,7 @@
 # held for this release, so no package of an earlier build stays behind.
 set -euo pipefail
 
-: "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.1.0.11}"
+: "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.2.0.23}"
 dest=${1:?usage: publish-repo.sh <repo-checkout>}
 src=droid-local-repo/$DEVICE
 

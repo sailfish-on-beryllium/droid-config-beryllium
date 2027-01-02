@@ -12,7 +12,7 @@
 # release slips in.
 set -euo pipefail
 
-: "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.1.0.11}"
+: "${DEVICE:=beryllium}" "${PORT_ARCH:=aarch64}" "${RELEASE:=5.2.0.23}"
 since=
 [ "${1:-}" = --since ] && since=${2:?--since needs a time}
 
