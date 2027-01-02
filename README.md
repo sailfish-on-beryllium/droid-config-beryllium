@@ -3,7 +3,7 @@
 Sailfish OS configuration for the Xiaomi Poco F1 (beryllium): sparse files,
 patterns and kickstart. Base: hybris-17.1
 (LineageOS 17.1, Android 10) with a LineageOS 22.2 based 4.9 kernel.
-Sailfish OS 5.1.0.11.
+Sailfish OS 5.1.0.11 and 5.2.0.23.
 
 > These instructions are being validated. The first complete build that
 > follows only this text is still to come; until then, expect rough edges.
