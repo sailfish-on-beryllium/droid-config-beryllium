@@ -220,3 +220,4 @@ from LineageOS 22.2. Never flash older xbl, abl or tz.
 ## Status
 
 [DeviceChecklist.md](DeviceChecklist.md): what works and what does not, with the evidence.
+[PORTING.md](PORTING.md): what the port changes compared to a plain HADK build, and why.

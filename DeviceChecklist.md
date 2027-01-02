@@ -5,6 +5,7 @@ Based on the UBports device checklist (kept at the end, unchanged, for reference
 to Sailfish OS. All results are from the internal installation: LineageOS 17.1 /system and
 /vendor, Sailfish in the Jolla LVM layout in `userdata`, boot image in the boot partition.
 Last reviewed 2027-01-01.
+The fixes behind these results are listed in [PORTING.md](PORTING.md).
 
 Legend
 ------
