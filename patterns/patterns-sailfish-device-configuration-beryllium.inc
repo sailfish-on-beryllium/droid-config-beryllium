@@ -10,7 +10,10 @@ Requires: patterns-sailfish-device-adaptation-beryllium
 Requires: patterns-sailfish-cellular-apps
 
 # Early stages of porting benefit from these:
-Requires: patterns-sailfish-device-tools
+# Left out of the release image, as in Jolla's own xqbt52 configuration pattern
+# (droid-config-sony-lena): it pulls in gdb, strace, valgrind, glibc debug info
+# and libhybris-tests, 143 MB on root. They stay installable from the repositories.
+#Requires: patterns-sailfish-device-tools
 
 Requires: sailfish-content-graphics-z%{icon_res}
 
