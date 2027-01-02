@@ -68,9 +68,11 @@ packages)
     cp "$ks" "$ks.published"
     trap 'mv -f "$ks.published" "$ks"' EXIT
     run sed -i "/^repo --name=adaptation-community-$DEVICE-@RELEASE@ /d" "$ks"
-    # The SDK target adds a post snippet that edits /etc/zypp/zypper.conf;
-    # zypper is not in the image, so mic would stop on it (beryllium-ci README).
-    run sed -i "/^### begin 90_zypper_skip_check_access_deleted$/,/^### end 90_zypper_skip_check_access_deleted$/d" "$ks"
+    # The SDK target adds two build-host post snippets (90_*); the second
+    # edits /etc/zypp/zypper.conf, which the image lacks (beryllium-ci README).
+    for b in 90_accept_unsigned_packages 90_zypper_skip_check_access_deleted; do
+        run sed -i "/^### begin $b$/,/^### end $b$/d" "$ks"
+    done
     run $BP --mic
     run "$TOOLS/check-image.sh" --since "$started"
     ;;
